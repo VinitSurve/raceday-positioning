@@ -1,121 +1,108 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useMemo, useState } from 'react'
+import FilterBar from './components/FilterBar'
+import Header from './components/Header'
+import HeroSection from './components/HeroSection'
+import RaceGallery from './components/RaceGallery'
+import RegisterModal from './components/RegisterModal'
+import { RACES } from './data/races'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [selectedDistance, setSelectedDistance] = useState('All distances')
+  const [selectedLocation, setSelectedLocation] = useState('All locations')
+  const [selectedStatus, setSelectedStatus] = useState('All statuses')
+  const [modalRace, setModalRace] = useState(null)
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false)
+
+  const filteredRaces = useMemo(() => {
+    return RACES.filter((race) => {
+      const matchesDistance =
+        selectedDistance === 'All distances' || race.distance === selectedDistance
+      const matchesLocation =
+        selectedLocation === 'All locations' || race.location === selectedLocation
+      const matchesStatus =
+        selectedStatus === 'All statuses' || race.status === selectedStatus
+      return matchesDistance && matchesLocation && matchesStatus
+    })
+  }, [selectedDistance, selectedLocation, selectedStatus])
+
+  const handleResetFilters = () => {
+    setSelectedDistance('All distances')
+    setSelectedLocation('All locations')
+    setSelectedStatus('All statuses')
+  }
+
+  const handleOpenDetails = (race) => {
+    setModalRace(race)
+    setIsRegisterOpen(true)
+  }
+
+  const handleOpenGeneralRegister = () => {
+    setModalRace(null)
+    setIsRegisterOpen(true)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="page-wrapper">
+      <Header />
 
-      <div className="ticks"></div>
+      <main>
+        <HeroSection
+          totalRaces={RACES.length}
+          onOpenRegister={handleOpenGeneralRegister}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <FilterBar
+          selectedDistance={selectedDistance}
+          selectedLocation={selectedLocation}
+          selectedStatus={selectedStatus}
+          onDistanceChange={setSelectedDistance}
+          onLocationChange={setSelectedLocation}
+          onStatusChange={setSelectedStatus}
+          onReset={handleResetFilters}
+          matchCount={filteredRaces.length}
+          totalCount={RACES.length}
+        />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">2027 SEASON CALENDAR</p>
+            <h2>Upcoming City Marathons &amp; Runs</h2>
+            <p>
+              Find an event across Mumbai, Pune, Navi Mumbai, Thane, and Alibaug.
+            </p>
+          </div>
+          <span className="section-pill">{filteredRaces.length} Races Ready</span>
+        </div>
+
+        <RaceGallery
+          races={filteredRaces}
+          onSelectRace={handleOpenDetails}
+          onResetFilters={handleResetFilters}
+        />
+      </main>
+
+      <footer className="site-footer" id="about">
+        <strong>RACEDAY</strong> — Every finish line is a new beginning. MCA Full
+        Stack Development Case Study No. 19 (CSS Positioning &amp; Stacking Contexts).
+      </footer>
+
+      <button
+        type="button"
+        className="register-btn"
+        onClick={handleOpenGeneralRegister}
+      >
+        Register Now
+      </button>
+
+      {isRegisterOpen ? (
+        <RegisterModal
+          races={RACES}
+          initialRace={modalRace}
+          onClose={() => setIsRegisterOpen(false)}
+        />
+      ) : null}
+    </div>
   )
 }
 
