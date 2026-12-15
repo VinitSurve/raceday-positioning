@@ -66,9 +66,9 @@ function readDomTelemetry() {
 }
 
 function SideBySideMiniCompare() {
-  const [simScroll, setSimScroll] = useState(110)
+  const [simScroll, setSimScroll] = useState(62)
 
-  const stickyClampedTop = simScroll > 58 ? simScroll - 58 : 0
+  const stickyClampedTop = simScroll > 54 ? simScroll - 54 : 0
 
   return (
     <div className="mini-compare-block">
@@ -85,7 +85,7 @@ function SideBySideMiniCompare() {
           <input
             type="range"
             min="0"
-            max="180"
+            max="140"
             value={simScroll}
             onChange={(event) => setSimScroll(Number(event.target.value))}
           />
@@ -120,6 +120,14 @@ function SideBySideMiniCompare() {
                 <div className="mini-card">
                   <strong>Pune 21.1K</strong>
                   <span>Badge escaped card</span>
+                </div>
+                <div className="mini-card">
+                  <strong>Navi Mumbai 10K</strong>
+                  <span>Badge escaped card</span>
+                </div>
+                <div className="mini-card">
+                  <strong>Thane 21.1K</strong>
+                  <span>Gallery paints over CTA</span>
                 </div>
               </div>
             </div>
@@ -161,6 +169,16 @@ function SideBySideMiniCompare() {
                   <span className="mini-badge-fixed mini-badge-fixed--alt">Early Bird</span>
                   <strong>Pune 21.1K</strong>
                   <span>Badge anchored to card</span>
+                </div>
+                <div className="mini-card mini-card--fix">
+                  <span className="mini-badge-fixed">New</span>
+                  <strong>Navi Mumbai 10K</strong>
+                  <span>Badge anchored to card</span>
+                </div>
+                <div className="mini-card mini-card--fix">
+                  <span className="mini-badge-fixed mini-badge-fixed--alt">Popular</span>
+                  <strong>Thane 21.1K</strong>
+                  <span>CTA floats above card</span>
                 </div>
               </div>
             </div>
