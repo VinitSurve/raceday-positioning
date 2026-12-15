@@ -10,7 +10,7 @@ import './App.css'
 import './styles/original-bug-mode.css'
 
 function App() {
-  const [mode, setMode] = useState('original')
+  const [mode, setMode] = useState('corrected')
   const [selectedDistance, setSelectedDistance] = useState('All distances')
   const [selectedLocation, setSelectedLocation] = useState('All locations')
   const [selectedStatus, setSelectedStatus] = useState('All statuses')

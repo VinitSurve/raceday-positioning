@@ -1,10 +1,12 @@
 /* ==========================================================================
-   RACEDAY — Marathon Portal Layout & Positioning Rules
-   Milestone 1: Core interface with original case-study positioning declarations
+   RACEDAY — Marathon Portal Layout & Corrected Positioning Rules
+   Milestone 3: Minimal CSS fixes for containing blocks, scrollport & stacking
    ========================================================================== */
 
 .page-wrapper {
-  overflow: hidden;
+  /* Fix 3: Allow the root viewport to serve as .filter-bar's scrollport
+     instead of trapping sticky positioning inside a non-scrolling box. */
+  overflow: visible;
   min-height: 100vh;
   background: #f5f7fa;
   color: #172033;
@@ -241,6 +243,10 @@
 /* Sticky Filter Bar */
 .filter-bar {
   position: sticky;
+  /* Fix 2: Declare top inset to engage sticky clamping and set z-index: 15
+     above .gallery (z-index: 10) so race cards scroll cleanly beneath it. */
+  top: 0;
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -338,7 +344,7 @@
   font-weight: 700;
 }
 
-/* Race Gallery & Cards (Original Case-Study Positioning Rules) */
+/* Race Gallery & Cards (Corrected Case-Study Positioning Rules) */
 .gallery {
   position: relative;
   z-index: 10;
@@ -353,6 +359,8 @@
 }
 
 .race-card {
+  /* Fix 1: Establish each card as the containing block for its .badge */
+  position: relative;
   width: 280px;
   padding: 16px;
   display: flex;
@@ -361,11 +369,11 @@
   border: 1px solid #dbe3ee;
   border-radius: 14px;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .race-card:hover {
-  transform: translateY(-2px);
+  border-color: #94a3b8;
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
 }
 
@@ -535,12 +543,13 @@
   font-size: 14px;
 }
 
-/* Floating Register Button (Original Case-Study Stacking Rule) */
+/* Floating Register Button (Corrected Stacking Order) */
 .register-btn {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 5;
+  /* Fix 4: Order above .gallery (z-index: 10) and .filter-bar (z-index: 15) */
+  z-index: 20;
   padding: 15px 24px;
   border: 2px solid #ffffff;
   border-radius: 999px;
