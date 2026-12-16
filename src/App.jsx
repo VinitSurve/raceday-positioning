@@ -1,15 +1,85 @@
 import { useState } from 'react'
-import CaseStudyLab from './components/CaseStudyLab'
 import FilterBar from './components/FilterBar'
 import Header from './components/Header'
-import HeroSection from './components/HeroSection'
 import RaceGallery from './components/RaceGallery'
-import { RACES } from './data/races'
 import './App.css'
-import './styles/original-bug-mode.css'
+
+const RACES = [
+  {
+    id: 1,
+    name: 'Mumbai City Marathon',
+    date: 'January 18, 2027',
+    location: 'Mumbai',
+    distance: '42.2 KM',
+    distanceSlug: 'full',
+    category: 'Full Marathon',
+    status: 'Popular',
+    statusSlug: 'popular',
+    route: 'CSMT Heritage Loop via Marine Drive & Bandra-Worli Sea Link',
+  },
+  {
+    id: 2,
+    name: 'Pune Running Festival',
+    date: 'February 07, 2027',
+    location: 'Pune',
+    distance: '21.1 KM',
+    distanceSlug: 'half',
+    category: 'Half Marathon',
+    status: 'Early Bird',
+    statusSlug: 'early-bird',
+    route: 'Shivajinagar to Pashan Lake Tree-Lined Boulevard',
+  },
+  {
+    id: 3,
+    name: 'Navi Mumbai Run',
+    date: 'February 21, 2027',
+    location: 'Navi Mumbai',
+    distance: '10 KM',
+    distanceSlug: 'ten-k',
+    category: 'Timed 10K',
+    status: 'New',
+    statusSlug: 'new',
+    route: 'Palm Beach Road Flat Coastal Stretch',
+  },
+  {
+    id: 4,
+    name: 'Thane Half Marathon',
+    date: 'March 07, 2027',
+    location: 'Thane',
+    distance: '21.1 KM',
+    distanceSlug: 'half',
+    category: 'Half Marathon',
+    status: 'Popular',
+    statusSlug: 'popular',
+    route: 'Upvan Lake & Yeoor Hills Foothill Circuit',
+  },
+  {
+    id: 5,
+    name: 'Coastal Run Challenge',
+    date: 'March 21, 2027',
+    location: 'Alibaug',
+    distance: '10 KM',
+    distanceSlug: 'ten-k',
+    category: 'Timed 10K',
+    status: 'Early Bird',
+    statusSlug: 'early-bird',
+    route: 'Mandwa Jetty to Varsoli Shoreline Track',
+  },
+  {
+    id: 6,
+    name: 'City Night Run',
+    date: 'April 04, 2027',
+    location: 'Mumbai',
+    distance: '5 KM',
+    distanceSlug: 'five-k',
+    category: 'Community 5K',
+    status: 'New',
+    statusSlug: 'new',
+    route: 'BKC Illuminated Promenade Loop',
+  },
+]
 
 function App() {
-  const [mode, setMode] = useState('corrected')
   const [selectedDistance, setSelectedDistance] = useState('All distances')
 
   const visibleRaces =
@@ -18,64 +88,41 @@ function App() {
       : RACES.filter((race) => race.distance === selectedDistance)
 
   return (
-    <div
-      className={`page-wrapper ${mode === 'original' ? 'mode-original' : 'mode-corrected'}`}
-      data-positioning-mode={mode}
-    >
-      <Header mode={mode} onModeChange={setMode} />
-
-      {mode === 'original' ? (
-        <div className="bug-mode-banner" role="status">
-          <div>
-            <strong>Original Bug Demo Active:</strong>{' '}
-            <span>
-              <code>.page-wrapper</code> uses <code>overflow: hidden</code>,{' '}
-              <code>.filter-bar</code> omits <code>top: 0</code>,{' '}
-              <code>.race-card</code> is <code>static</code> (badges pile onto{' '}
-              <code>.gallery</code>), and <code>.register-btn</code> (<code>z-index: 5</code>)
-              slides behind <code>.gallery</code> (<code>z-index: 10</code>).
-            </span>
-          </div>
-          <button
-            type="button"
-            className="banner-fix-btn"
-            onClick={() => setMode('corrected')}
-          >
-            Switch to Corrected CSS
-          </button>
-        </div>
-      ) : null}
+    <div className="page-wrapper" id="top">
+      <Header />
 
       <main>
-        <HeroSection />
-
-        <section className="races-section" aria-label="Race directory">
-          <FilterBar
-            selectedDistance={selectedDistance}
-            onDistanceChange={setSelectedDistance}
-          />
-
-          <div className="section-heading">
-            <h2>Upcoming Races</h2>
-            <p>Find an event. Challenge yourself. Cross the finish line.</p>
+        <section className="hero-section">
+          <div className="hero-inner">
+            <p className="eyebrow">YOUR NEXT FINISH LINE STARTS HERE</p>
+            <h1>
+              Find Your Next <span>Race.</span>
+            </h1>
+            <p className="hero-subtitle">
+              Discover certified marathons, half marathons, and city runs across
+              Maharashtra.
+            </p>
           </div>
-
-          <RaceGallery races={visibleRaces} />
         </section>
 
-        <CaseStudyLab mode={mode} onModeChange={setMode} />
+        <FilterBar
+          selectedDistance={selectedDistance}
+          onDistanceChange={setSelectedDistance}
+        />
+
+        <div className="section-heading">
+          <h2>Upcoming Races</h2>
+          <p>Find an event. Challenge yourself. Cross the finish line.</p>
+        </div>
+
+        <RaceGallery races={visibleRaces} />
       </main>
 
       <footer className="site-footer" id="about">
-        <strong>RACEDAY</strong> — Every finish line is a new beginning. MCA Full
-        Stack Development Case Study No. 19.
+        <strong>RACEDAY</strong> — Every finish line is a new beginning.
       </footer>
 
-      <button
-        type="button"
-        className="register-btn"
-        onClick={() => document.getElementById('races')?.scrollIntoView()}
-      >
+      <button type="button" className="register-btn">
         Register Now
       </button>
     </div>

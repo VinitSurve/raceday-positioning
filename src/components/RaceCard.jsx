@@ -14,9 +14,9 @@ function RaceCard({ race }) {
           {race.location} • {race.date}
         </p>
         <p className="race-route">{race.route}</p>
-        <a href="#bug-demo" className="details-btn">
+        <button type="button" className="details-btn">
           View Details
-        </a>
+        </button>
       </div>
     </article>
   )

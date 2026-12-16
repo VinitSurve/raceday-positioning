@@ -11,18 +11,17 @@ In the **RACEDAY** city marathon information page, the initial stylesheet exhibi
 3. The `.page-wrapper` container declared `overflow: hidden`, establishing a non-scrolling scroll container that prevented viewport-based sticky behaviour even after adding `top: 0`.
 4. The floating `.register-btn` (`position: fixed; z-index: 5;`) slid behind `.gallery` (`position: relative; z-index: 10;`) during page scrolling.
 
-This case study diagnoses each CSS specification root cause, preserves the original defective CSS for live side-by-side comparison, implements minimal targeted fixes, verifies computed CSS and responsive scrolling behaviour in Google Chrome, and answers the analytical questions required for MCA Full Stack Development – I.
+This case study diagnoses each CSS specification root cause, implements minimal targeted fixes in a clean RACEDAY marathon webpage, verifies computed CSS and responsive scrolling behaviour in Google Chrome, and answers the analytical questions required for MCA Full Stack Development – I.
 
 ---
 
 ## 2. Objectives
 
-- Build a responsive, accessible **RACEDAY** city marathon information portal using plain React, JSX, Vite, and plain CSS without external UI libraries.
-- Reproduce all four original CSS positioning and stacking defects in a live toggleable **Original Bug Demo** and side-by-side visual comparison panel.
-- Resolve all layout bugs using the smallest reasonable set of CSS declaration changes while preserving the original CSS separately for comparison.
-- Inspect the actual DOM hierarchy, containing blocks, scroll containers, stacking contexts, and ancestor properties (`transform`, `filter`, `perspective`, `contain`, `overflow`).
-- Document all five CSS `position` values, containing block rules, sticky scrollport mechanics, stacking contexts, and complete answers to Q1, Q2, and Q3.
-- Verify behaviour across desktop (`1280×800`, `1440×900`), tablet (`768×1024`), and mobile (`375×812`) viewports using ESLint, Vite production build, and live browser DevTools/Playwright inspection.
+- Build a clean, responsive **RACEDAY** city marathon information page using React, JSX, Vite, and plain CSS without external UI libraries or clutter on the page.
+- Identify and document the four original CSS positioning and stacking defects against the corrected stylesheet.
+- Resolve all layout bugs using minimal targeted CSS declaration changes while auditing containing blocks, scrollports, and stacking contexts.
+- Verify behaviour across desktop (`1280×800`, `1440×900`), tablet (`768×1024`), and mobile (`375×812`) viewports using ESLint, Vite production build, and live Chrome DevTools inspection.
+- Document all five CSS `position` values, containing block rules, sticky scrollport mechanics, stacking contexts, and answers to Q1, Q2, and Q3 in `README.md`.
 
 ---
 
@@ -30,12 +29,12 @@ This case study diagnoses each CSS specification root cause, preserves the origi
 
 | Technology | Version / Scope | Role in Project |
 |---|---|---|
-| React | `^19.3.1` | Component-driven UI, distance filtering, and live bug/fix mode toggle |
+| React | `^19.3.1` | Small component architecture (`Header`, `FilterBar`, `RaceGallery`, `RaceCard`, `App`) and simple distance filter state |
 | Vite | `^8.4.3` | Development server, module bundling, and production build (`npm run build`) |
-| JavaScript (JSX) | ES Modules | Application logic and declarative UI components (no TypeScript) |
-| Plain CSS3 | Standard CSS | Page layout, responsive media queries, positioning, and stacking contexts (no Tailwind/Bootstrap/UI frameworks) |
+| JavaScript (JSX) | ES Modules | Declarative components and simple filtering logic (no TypeScript) |
+| Plain CSS3 | Standard CSS | Page layout, responsive media queries, positioning, and stacking contexts in `App.css` and `index.css` |
 | ESLint | `^10.17.0` | Existing flat config retained (`eslint.config.js`) for static code checks |
-| Playwright + Google Chrome | Local browser verification | Live DOM/computed CSS verification, scroll testing, console error checks, and screenshot capture |
+| Google Chrome + Playwright | Local browser verification | Live DOM/computed CSS verification, scroll testing, console error checks, and screenshot capture |
 
 ---
 
@@ -55,35 +54,24 @@ raceday-positioning/
 │   ├── 05-mobile-responsive-layout.png
 │   ├── 06-original-bug-demo-live.png
 │   ├── 06b-original-bug-cta-occluded.png
-│   ├── 07-original-vs-corrected-code-diff.png
 │   └── 08-tablet-layout.png
-├── scripts/
-│   └── verify_and_capture.py            # Automated Chrome DevTools/Playwright check & screenshot runner
 └── src/
     ├── main.jsx                         # React root mount
-    ├── index.css                        # Clean box-sizing reset and typography tokens
-    ├── App.jsx                          # Main RACEDAY layout, distance filter state, and mode toggle
-    ├── App.css                          # Concise application styles and corrected CSS positioning rules
-    ├── data/
-    │   ├── races.js                     # 6 city marathon & running event listings
-    │   └── caseStudyContent.js          # Bug breakdown data, 5-position table, and Q1–Q3 answers
-    ├── styles/
-    │   ├── original-supplied.css        # Verbatim preserved original CSS from the case study
-    │   └── original-bug-mode.css        # Scoped overrides enabling live Original Bug Demo toggle
+    ├── index.css                        # Global box-sizing reset and base typography
+    ├── App.jsx                          # Main RACEDAY layout, 6 race listings, hero, filter state, footer, CTA
+    ├── App.css                          # Complete page styling with commented positioning fixes
     └── components/
-        ├── Header.jsx                   # Brand header, navigation, and Corrected vs Original mode toggle
-        ├── HeroSection.jsx              # Simple marathon hero section with section jump links
-        ├── FilterBar.jsx                # Sticky category distance filter bar (.filter-bar)
-        ├── RaceGallery.jsx              # Flex-wrap responsive gallery (.gallery)
-        ├── RaceCard.jsx                 # Individual race card (.race-card) and status badge (.badge)
-        └── CaseStudyLab.jsx             # Bug breakdown, Original vs Corrected CSS, comparison table, Q1–Q3
+        ├── Header.jsx                   # Brand header and primary navigation
+        ├── FilterBar.jsx                # Sticky distance category filter bar (.filter-bar)
+        ├── RaceGallery.jsx              # Responsive flex-wrap race gallery (.gallery)
+        └── RaceCard.jsx                 # Individual race card (.race-card) and status badge (.badge)
 ```
 
 ---
 
 ## 5. Original CSS and Identified Bugs
 
-The verbatim original CSS is preserved separately in [`src/styles/original-supplied.css`](src/styles/original-supplied.css):
+The original defective CSS from Case Study No. 19 (also preserved in prior milestone commits on `main`):
 
 ```css
 .page-wrapper {
@@ -178,8 +166,8 @@ The corrected positioning declarations live in [`src/App.css`](src/App.css). In 
 
 ### Ancestor Audit Summary
 
-- `html`, `body`, `#root`, `.page-wrapper`, `main`, and `.races-section` have **no** `transform`, `filter`, `perspective`, `backdrop-filter`, or `contain` (`layout`/`paint`/`strict`/`content`) declarations that would trap `position: fixed` on `.register-btn` or create unintended stacking contexts.
-- `.race-card:hover` avoids `transform` (using border and `box-shadow` transitions instead) so card hover states do not introduce unnecessary compositing layers.
+- `html`, `body`, `#root`, `.page-wrapper`, and `main` have **no** `transform`, `filter`, `perspective`, `backdrop-filter`, or `contain` (`layout`/`paint`/`strict`/`content`) declarations that would trap `position: fixed` on `.register-btn` or create unintended stacking contexts.
+- `.race-card` avoids `transform` on hover so card containers do not introduce extra compositing layers.
 
 ---
 
@@ -211,7 +199,7 @@ In CSS, every positioned box computes its offsets (`top`, `right`, `bottom`, `le
 2. **For `absolute` elements**: The containing block is formed by the **padding box** of the nearest ancestor that has `position` set to anything other than `static` (`relative`, `absolute`, `fixed`, `sticky`), **or** an ancestor with `transform != none`, `perspective != none`, `filter != none`, `backdrop-filter != none`, `contain` (`layout`, `paint`, `strict`, `content`), or matching `will-change`. If no qualifying ancestor exists, it uses the **initial containing block** (viewport-sized box at the document origin).
 3. **For `fixed` elements**: The containing block is normally the **viewport**, unless an ancestor has `transform`, `perspective`, `filter`, `backdrop-filter`, or `contain` (`layout`/`paint`/`strict`/`content`), in which case that ancestor traps the `fixed` element as its containing block.
 
-In RACEDAY's DOM hierarchy (`.page-wrapper` → `main` → `.races-section` → `.gallery` → `.race-card` → `.badge`), leaving `.race-card` as `position: static` caused `.badge` to bypass `.race-card` and attach to `.gallery` (`position: relative`). Adding `position: relative` to `.race-card` restored each card's padding box as its badge's containing block.
+In RACEDAY's DOM hierarchy (`.page-wrapper` → `main` → `.gallery` → `.race-card` → `.badge`), leaving `.race-card` as `position: static` caused `.badge` to bypass `.race-card` and attach to `.gallery` (`position: relative`). Adding `position: relative` to `.race-card` restored each card's padding box as its badge's containing block.
 
 ---
 
@@ -306,20 +294,21 @@ No `z-index` inside `.section-a`—even `1000` or `999999`—can escape its pare
 
 ## 12. Testing Performed and Results
 
-All checks below were executed directly against the final source code (`npm run lint`, `npm run build`, and automated Google Chrome verification via [`scripts/verify_and_capture.py`](scripts/verify_and_capture.py) serving the production build via `vite preview` at `http://127.0.0.1:4173`):
+All checks below were executed directly against the final simplified codebase (`npm run lint`, `npm run build`, and headless Google Chrome inspection against `vite preview` at `http://127.0.0.1:4173`):
 
 | Check | Scope & Method | Observed Result |
 |---|---|---|
 | `npm run lint` | ESLint across all `.js` / `.jsx` files (`eslint.config.js`) | **Passed** (0 errors, 0 warnings) |
-| `npm run build` | Production bundle via `vite build` | **Passed** (`26 modules transformed`, built in `55ms`, CSS `11.10 kB`, JS `241.55 kB`) |
+| `npm run build` | Production bundle via `vite build` | **Passed** (`21 modules transformed`, built in `56ms`, CSS `4.63 kB`, JS `223.14 kB`) |
 | Console & Runtime Errors | Chrome `console.error` + `pageerror` listeners across all checks | **Passed** (`0` console errors, `0` uncaught page errors) |
+| Clean UI Audit | Verified rendered body text contains zero case-study UI / lab / Q&A clutter | **Passed** |
 | Corrected CSS Computed Styles (`1280×800`) | `getComputedStyle()` + `.offsetParent` inspection | **Passed**: `.page-wrapper` `overflow: visible`; `.filter-bar` `sticky / top: 0px / z-index: 15`; all 6 `.race-card`s `position: relative`; all 6 `.badge`s `offsetParent === own .race-card` and inside card bounds; `.register-btn` `fixed / z-index: 20`; zero ancestor `transform`/`filter`/`perspective`/`contain` |
-| Sticky & Fixed Scroll (`1280×800`, `scrollY: 601`) | Live `getBoundingClientRect()` & `document.elementFromPoint()` | **Passed**: `.filter-bar` `rect.top === 0` and topmost at filter center; `.register-btn` `rect.bottom === 780`, `rect.right === 1260`, and topmost above `.gallery` |
-| Original Bug Demo (`1280×800`) | Mode toggle -> `Original Bug Demo` + DevTools scroll check | **Verified bugs reproduced**: `.page-wrapper` `overflow: hidden`; `.filter-bar` `top: auto` (`rect.top === -155` scrolled off-screen); all 6 `.race-card`s `position: static`; all 6 `.badge`s `offsetParent === .gallery`; `.register-btn` `z-index: 5` occluded behind `.gallery` (`elementFromPoint` returned `.gallery`) |
-| Distance Filter | Category `<select>` and Reset control | **Passed**: filtered `6 -> 2 -> 6` cards cleanly |
+| Sticky & Fixed Scroll (`1280×800`, `scrollY: 540`) | Live `getBoundingClientRect()` & `document.elementFromPoint()` | **Passed**: `.filter-bar` `rect.top === 0` and topmost at filter center; `.register-btn` topmost above `.gallery` |
+| Distance Filter | Category `<select>` | **Passed**: filtered `6 -> 2 -> 6` cards cleanly |
 | Responsive Desktop (`1440×900`) | Scroll into `.gallery`, overflow & positioning checks | **Passed**: `horizontalOverflow: false`, `filterRectTop: 0`, `btnOnTop: true` |
 | Responsive Tablet (`768×1024`) | 2-column grid, sticky & fixed checks | **Passed**: `horizontalOverflow: false`, `filterRectTop: 0`, `btnOnTop: true`, all 6 badges anchored to own cards |
 | Responsive Mobile (`375×812`) | 1-column stack, sticky & fixed checks | **Passed**: `docScrollWidth === 375`, `horizontalOverflow: false`, `filterRectTop: 0`, `btnOnTop: true`, all 6 badges anchored to own cards |
+| Original Bug Behaviour (Before-Fix Capture) | Captured directly from the original CSS rules prior to final UI cleanup (`screenshots/06*`) | Confirmed `.page-wrapper { overflow: hidden }` + omitted `top` scrolled `.filter-bar` off-screen (`rect.top === -155`), `.badge` elements piled onto `.gallery`, and `.register-btn` (`z-index: 5`) slid behind `.gallery` (`z-index: 10`) |
 
 ---
 
@@ -342,12 +331,10 @@ All checks below were executed directly against the final source code (`npm run 
 
 ![Responsive mobile layout (375x812) during scroll](screenshots/05-mobile-responsive-layout.png)
 
-### Original Bug Demo vs Corrected Positioning Behaviour
-![Original Bug Demo showing badges piled on .gallery and filter scrolled off-screen](screenshots/06-original-bug-demo-live.png)
+### Original Defective CSS Behaviour (Before Fixes)
+![Original defective CSS showing badges piled on .gallery and filter scrolled off-screen](screenshots/06-original-bug-demo-live.png)
 
-![Original Bug Demo showing Register Now (z-index: 5) clipped behind .gallery (z-index: 10)](screenshots/06b-original-bug-cta-occluded.png)
-
-![Side-by-side preserved Original CSS vs Corrected CSS comparison](screenshots/07-original-vs-corrected-code-diff.png)
+![Original defective CSS showing Register Now (z-index: 5) clipped behind .gallery (z-index: 10)](screenshots/06b-original-bug-cta-occluded.png)
 
 ---
 
@@ -359,7 +346,6 @@ Key takeaways from RACEDAY Case Study No. 19:
 - **Containing blocks control `absolute` placement**: A single missing `position: relative` on `.race-card` shifted every `.badge` onto `.gallery`.
 - **Sticky depends on its nearest scrollport and inset offset**: `position: sticky` is inactive without a non-`auto` inset (`top: 0`) and silently breaks when an un-scrolled ancestor with `overflow: hidden` intercepts the scrollport lookup.
 - **Stacking contexts act as atomic layers**: Auditing `.gallery` (`z-index: 10`), `.filter-bar` (`z-index: 15`), and `.register-btn` (`z-index: 20`) within an unobstructed root stacking context resolves overlaps cleanly—including preventing `.gallery` from painting over the sticky `.filter-bar`.
-- **Responsive verification exposes hidden constraints**: Real viewport testing at `375px` uncovered CSS Grid `min-width: auto` expansion around `<pre>` and `<table>` blocks, resolved cleanly by adding `min-width: 0` on grid containers.
 
 ---
 
@@ -387,10 +373,4 @@ npm run lint
 # 5. Build for production and preview locally
 npm run build
 npm run preview
-```
-
-*(Optional) To re-run the automated Google Chrome positioning & responsive verification script (requires Python 3, Playwright, and Google Chrome on macOS):*
-
-```bash
-python3 scripts/verify_and_capture.py
 ```
