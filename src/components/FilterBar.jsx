@@ -1,29 +1,9 @@
-import { DISTANCES, LOCATIONS, STATUSES } from '../data/races'
+import { DISTANCES } from '../data/races'
 
-function FilterBar({
-  selectedDistance,
-  selectedLocation,
-  selectedStatus,
-  onDistanceChange,
-  onLocationChange,
-  onStatusChange,
-  onReset,
-  matchCount,
-  totalCount,
-}) {
-  const hasFilters =
-    selectedDistance !== 'All distances' ||
-    selectedLocation !== 'All locations' ||
-    selectedStatus !== 'All statuses'
-
+function FilterBar({ selectedDistance, onDistanceChange }) {
   return (
-    <div className="filter-bar" role="region" aria-label="Race category filters">
-      <div className="filter-bar-info">
-        <span className="filter-bar-title">Find your next race</span>
-        <span className="filter-count">
-          Showing {matchCount} of {totalCount} events
-        </span>
-      </div>
+    <div className="filter-bar" role="region" aria-label="Race category filter">
+      <span className="filter-bar-title">Find your next race</span>
 
       <div className="filter-controls">
         <select
@@ -38,32 +18,12 @@ function FilterBar({
           ))}
         </select>
 
-        <select
-          aria-label="Filter by location"
-          value={selectedLocation}
-          onChange={(event) => onLocationChange(event.target.value)}
-        >
-          {LOCATIONS.map((location) => (
-            <option key={location} value={location}>
-              {location}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter by status"
-          value={selectedStatus}
-          onChange={(event) => onStatusChange(event.target.value)}
-        >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
-
-        {hasFilters ? (
-          <button type="button" className="filter-reset-btn" onClick={onReset}>
+        {selectedDistance !== 'All distances' ? (
+          <button
+            type="button"
+            className="filter-reset-btn"
+            onClick={() => onDistanceChange('All distances')}
+          >
             Reset
           </button>
         ) : null}

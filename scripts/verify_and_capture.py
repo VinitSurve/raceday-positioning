@@ -1,7 +1,6 @@
 import json
 import os
 import subprocess
-import sys
 import time
 import urllib.request
 from playwright.sync_api import sync_playwright
@@ -51,7 +50,6 @@ def inspect_dom(page):
         const filterCenterY = Math.round(Math.max(2, filterRect.top + filterRect.height / 2));
         const topElAtFilter = document.elementFromPoint(filterCenterX, filterCenterY);
 
-        // Check ancestors of registerBtn and filterBar for unintended transforms/filters/contain
         const ancestorIssues = [];
         let cur = registerBtn.parentElement;
         while (cur && cur !== document.documentElement) {
@@ -68,9 +66,6 @@ def inspect_dom(page):
                     cls: cur.className,
                     transform: st.transform,
                     filter: st.filter,
-                    perspective: st.perspective,
-                    backdropFilter: st.backdropFilter,
-                    contain: st.contain,
                 });
             }
             cur = cur.parentElement;
@@ -98,8 +93,6 @@ def inspect_dom(page):
                     bRect.left >= cRect.left &&
                     bRect.right <= cRect.right
                 ),
-                bRectTop: Math.round(bRect.top),
-                bRectRight: Math.round(bRect.right),
             };
         });
 
@@ -114,8 +107,6 @@ def inspect_dom(page):
             filterTop: fStyle.top,
             filterZIndex: fStyle.zIndex,
             filterRectTop: Math.round(filterRect.top),
-            filterRectBottom: Math.round(filterRect.bottom),
-            topElAtFilterClass: topElAtFilter ? topElAtFilter.className : null,
             filterOnTop: topElAtFilter ? filterBar.contains(topElAtFilter) : false,
             galleryPosition: gStyle.position,
             galleryZIndex: gStyle.zIndex,
@@ -138,6 +129,11 @@ def inspect_dom(page):
 
 def main():
     os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    # Remove any stale comparison screenshot replaced by the refactored layout
+    old_compare = os.path.join(SCREENSHOT_DIR, '07-original-vs-corrected-comparison.png')
+    if os.path.exists(old_compare):
+        os.remove(old_compare)
+
     server = subprocess.Popen(
         ['npm', 'run', 'preview', '--', '--host', '127.0.0.1', '--port', str(PREVIEW_PORT)],
         cwd=ROOT_DIR,
@@ -157,7 +153,7 @@ def main():
             page.on('pageerror', lambda exc: results['pageErrors'].append(str(exc)))
 
             page.goto(BASE_URL, wait_until='networkidle')
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(250)
 
             # 1. Desktop initial state (Corrected CSS)
             initial_desktop = inspect_dom(page)
@@ -171,66 +167,68 @@ def main():
             assert initial_desktop['registerZIndex'] == '20'
             assert initial_desktop['horizontalOverflow'] is False
             assert initial_desktop['ancestorIssues'] == []
-            assert initial_desktop['cardCount'] == 12
+            assert initial_desktop['cardCount'] == 6
             assert all(b['offsetParentIsOwnCard'] and b['insideOwnCard'] for b in initial_desktop['badgeChecks']), initial_desktop['badgeChecks']
             results['checks']['desktopInitial'] = {
                 'wrapperOverflow': initial_desktop['wrapperOverflow'],
                 'filter': f"{initial_desktop['filterPosition']} top:{initial_desktop['filterTop']} z:{initial_desktop['filterZIndex']}",
+                'cardCount': initial_desktop['cardCount'],
                 'cardPosition': initial_desktop['badgeChecks'][0]['cardPosition'],
-                'badgesAnchoredToOwnCard': all(b['offsetParentIsOwnCard'] for b in initial_desktop['badgeChecks']),
+                'badgesAnchoredToOwnCard': True,
                 'register': f"{initial_desktop['registerPosition']} z:{initial_desktop['registerZIndex']}",
                 'horizontalOverflow': initial_desktop['horizontalOverflow'],
             }
 
-            # Capture full complete page screenshot
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, '01-complete-raceday-page.png'), full_page=True)
 
-            # 2. Desktop scrolled into gallery (sticky filter + fixed CTA above gallery)
-            page.evaluate("window.scrollTo({ top: 760, behavior: 'instant' })")
-            page.wait_for_timeout(250)
+            # 2. Desktop scrolled so filter bar sticks at top: 0 and Row 1 passes beneath it
+            scroll_gallery_y = page.evaluate("""() => {
+                const g = document.querySelector('.gallery').getBoundingClientRect();
+                return Math.round(window.scrollY + g.top - 10);
+            }""")
+            page.evaluate(f"window.scrollTo({{ top: {scroll_gallery_y}, behavior: 'instant' }})")
+            page.wait_for_timeout(200)
             scrolled_desktop = inspect_dom(page)
-            assert scrolled_desktop['filterRectTop'] == 0, f"Expected sticky top=0, got {scrolled_desktop['filterRectTop']}"
-            assert scrolled_desktop['filterOnTop'] is True, f"Sticky filter covered by {scrolled_desktop['topElAtFilterClass']}"
-            assert scrolled_desktop['btnOnTop'] is True, f"Register btn covered by {scrolled_desktop['topElAtBtnClass']}"
-            assert scrolled_desktop['btnRectBottom'] == 780, scrolled_desktop['btnRectBottom']
-            assert scrolled_desktop['btnRectRight'] == 1260, scrolled_desktop['btnRectRight']
+            assert scrolled_desktop['filterRectTop'] == 0, scrolled_desktop
+            assert scrolled_desktop['filterOnTop'] is True, scrolled_desktop
+            assert scrolled_desktop['btnOnTop'] is True, scrolled_desktop
+            assert scrolled_desktop['btnRectBottom'] == 780
+            assert scrolled_desktop['btnRectRight'] == 1260
             results['checks']['desktopScrolled'] = {
                 'scrollY': scrolled_desktop['scrollY'],
                 'filterRectTop': scrolled_desktop['filterRectTop'],
                 'filterOnTop': scrolled_desktop['filterOnTop'],
                 'btnOnTop': scrolled_desktop['btnOnTop'],
-                'btnRectBottom': scrolled_desktop['btnRectBottom'],
-                'btnRectRight': scrolled_desktop['btnRectRight'],
             }
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, '02-sticky-filter-scrolling.png'))
 
-            # Scroll slightly further to show cards + badges + fixed Register Now button clearly over gallery
-            page.evaluate("window.scrollTo({ top: 1020, behavior: 'instant' })")
+            # Card badges view (frame section heading + all 6 card badges unclipped)
+            page.evaluate("window.scrollTo({ top: 340, behavior: 'instant' })")
             page.wait_for_timeout(200)
-            scrolled_gallery = inspect_dom(page)
-            assert scrolled_gallery['filterRectTop'] == 0
-            assert scrolled_gallery['btnOnTop'] is True
+            page.screenshot(path=os.path.join(SCREENSHOT_DIR, '03-card-badges-corrected.png'))
+
+            # Fixed Register Now button floating over lower gallery row
+            btn_over_gallery_y = page.evaluate("""() => {
+                const g = document.querySelector('.gallery').getBoundingClientRect();
+                return Math.round(window.scrollY + g.bottom - window.innerHeight + 10);
+            }""")
+            page.evaluate(f"window.scrollTo({{ top: {btn_over_gallery_y}, behavior: 'instant' }})")
+            page.wait_for_timeout(200)
+            fixed_btn_check = inspect_dom(page)
+            assert fixed_btn_check['filterRectTop'] == 0, fixed_btn_check
+            assert fixed_btn_check['btnOnTop'] is True, fixed_btn_check
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, '04-fixed-register-button.png'))
 
-            # Capture clean view of race cards showing individual badges anchored cleanly
-            page.evaluate("window.scrollTo({ top: 430, behavior: 'instant' })")
+            # 3. Bug Breakdown + Preserved vs Corrected CSS view
+            page.locator('.css-diff-panel').scroll_into_view_if_needed()
             page.wait_for_timeout(200)
-            page.screenshot(
-                path=os.path.join(SCREENSHOT_DIR, '03-card-badges-corrected.png'),
-            )
+            page.screenshot(path=os.path.join(SCREENSHOT_DIR, '07-original-vs-corrected-code-diff.png'))
 
-            # 3. Scroll to Side-by-Side Comparison & Live Inspector section
-            page.locator('#bug-demo').scroll_into_view_if_needed()
-            page.wait_for_timeout(250)
-            page.locator('.mini-compare-block').scroll_into_view_if_needed()
-            page.wait_for_timeout(200)
-            page.screenshot(path=os.path.join(SCREENSHOT_DIR, '07-original-vs-corrected-comparison.png'))
-
-            # 4. Toggle Original Bug Demo mode & verify ALL 4 bugs reproduce genuinely
+            # 4. Original Bug Demo Mode
             page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
             page.wait_for_timeout(150)
             page.get_by_role('button', name='Original Bug Demo', exact=True).click()
-            page.wait_for_timeout(250)
+            page.wait_for_timeout(200)
 
             buggy_top = inspect_dom(page)
             assert buggy_top['wrapperOverflow'] == 'hidden'
@@ -238,15 +236,19 @@ def main():
             assert buggy_top['filterTop'] == 'auto'
             assert buggy_top['filterZIndex'] == 'auto'
             assert all(b['cardPosition'] == 'static' for b in buggy_top['badgeChecks'])
-            assert all(b['offsetParentClass'] == 'gallery' for b in buggy_top['badgeChecks']), buggy_top['badgeChecks']
+            assert all(b['offsetParentClass'] == 'gallery' for b in buggy_top['badgeChecks'])
             assert buggy_top['registerZIndex'] == '5'
 
-            # Scroll down into gallery in Original Bug Demo mode
-            page.evaluate("window.scrollTo({ top: 920, behavior: 'instant' })")
-            page.wait_for_timeout(250)
+            # Scroll into gallery so filter is off-screen and gallery occludes Register Now
+            buggy_scroll_y = page.evaluate("""() => {
+                const g = document.querySelector('.gallery').getBoundingClientRect();
+                return Math.round(window.scrollY + g.top - 40);
+            }""")
+            page.evaluate(f"window.scrollTo({{ top: {buggy_scroll_y}, behavior: 'instant' }})")
+            page.wait_for_timeout(200)
             buggy_scrolled = inspect_dom(page)
-            assert buggy_scrolled['filterRectTop'] < 0, f"Expected filter scrolled off screen, got {buggy_scrolled['filterRectTop']}"
-            assert buggy_scrolled['btnOnTop'] is False, f"Expected register-btn hidden behind gallery, got onTop={buggy_scrolled['btnOnTop']} topEl={buggy_scrolled['topElAtBtnClass']}"
+            assert buggy_scrolled['filterRectTop'] < 0, buggy_scrolled
+            assert buggy_scrolled['btnOnTop'] is False, buggy_scrolled
             results['checks']['originalBugMode'] = {
                 'wrapperOverflow': buggy_scrolled['wrapperOverflow'],
                 'filterTop': buggy_scrolled['filterTop'],
@@ -258,7 +260,7 @@ def main():
             }
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, '06-original-bug-demo-live.png'))
 
-            # Also scroll to bottom edge of gallery where Register Now is visibly clipped behind .gallery
+            # Scroll to bottom edge of gallery where Register Now is visibly clipped behind .gallery
             bottom_edge_y = page.evaluate("""() => {
                 const g = document.querySelector('.gallery').getBoundingClientRect();
                 return Math.round(window.scrollY + g.bottom - (window.innerHeight - 44));
@@ -269,39 +271,24 @@ def main():
 
             # Switch back to Corrected CSS
             page.get_by_role('button', name='Corrected CSS', exact=True).click()
-            page.wait_for_timeout(200)
+            page.wait_for_timeout(150)
 
-            # 5. Interactive Filter & Modal tests
-            page.evaluate("window.scrollTo({ top: 500, behavior: 'instant' })")
+            # 5. Simple Distance Filter Check
+            page.evaluate("window.scrollTo({ top: 300, behavior: 'instant' })")
             page.get_by_label('Filter by distance').select_option('21.1 KM')
-            assert page.locator('.race-card').count() == 4
-            page.get_by_label('Filter by location').select_option('Mumbai')
-            assert page.locator('.race-card').count() == 1
+            assert page.locator('.race-card').count() == 2
             page.get_by_role('button', name='Reset').click()
-            assert page.locator('.race-card').count() == 12
-
-            # Empty filter state test
-            page.get_by_label('Filter by distance').select_option('42.2 KM')
-            page.get_by_label('Filter by location').select_option('Alibaug')
-            assert page.locator('.gallery-empty').is_visible()
-            page.get_by_role('button', name='Show All Races').click()
-            assert page.locator('.race-card').count() == 12
-
-            # Register modal test
-            page.locator('.register-btn').click()
-            assert page.get_by_role('dialog').is_visible()
-            page.get_by_placeholder('e.g., Aarav Sharma').fill('Vinit Surve')
-            page.get_by_placeholder('aarav@example.com').fill('vinit@example.com')
-            page.get_by_role('button', name='Confirm Registration').click()
-            assert page.locator('.modal-confirmation').is_visible()
-            page.get_by_role('button', name='Done').click()
-            assert page.get_by_role('dialog').count() == 0
-            results['checks']['interactions'] = 'filters + empty-state + registration modal passed'
+            assert page.locator('.race-card').count() == 6
+            results['checks']['filterInteraction'] = 'distance filter 6 -> 2 -> 6 passed'
 
             # 6. Tablet viewport (768x1024)
             page.set_viewport_size({'width': 768, 'height': 1024})
-            page.evaluate("window.scrollTo({ top: 820, behavior: 'instant' })")
-            page.wait_for_timeout(250)
+            tablet_y = page.evaluate("""() => {
+                const g = document.querySelector('.gallery').getBoundingClientRect();
+                return Math.round(window.scrollY + g.top - 76);
+            }""")
+            page.evaluate(f"window.scrollTo({{ top: {tablet_y}, behavior: 'instant' }})")
+            page.wait_for_timeout(200)
             tablet_state = inspect_dom(page)
             assert tablet_state['horizontalOverflow'] is False, tablet_state
             assert tablet_state['filterRectTop'] == 0, tablet_state
@@ -317,10 +304,14 @@ def main():
 
             # 7. Mobile viewport (375x812)
             page.set_viewport_size({'width': 375, 'height': 812})
-            page.evaluate("window.scrollTo({ top: 1450, behavior: 'instant' })")
-            page.wait_for_timeout(250)
+            mobile_y = page.evaluate("""() => {
+                const g = document.querySelector('.gallery').getBoundingClientRect();
+                return Math.round(window.scrollY + g.top - 80);
+            }""")
+            page.evaluate(f"window.scrollTo({{ top: {mobile_y}, behavior: 'instant' }})")
+            page.wait_for_timeout(200)
             mobile_state = inspect_dom(page)
-            assert mobile_state['horizontalOverflow'] is False, f"Mobile overflow: {mobile_state['docScrollWidth']}"
+            assert mobile_state['horizontalOverflow'] is False, mobile_state
             assert mobile_state['filterRectTop'] == 0, mobile_state
             assert mobile_state['btnOnTop'] is True, mobile_state
             assert all(b['offsetParentIsOwnCard'] and b['insideOwnCard'] for b in mobile_state['badgeChecks'])
@@ -333,9 +324,13 @@ def main():
             }
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, '05-mobile-responsive-layout.png'))
 
-            # 8. Wide Desktop (1440x900) check
+            # 8. Wide Desktop (1440x900)
             page.set_viewport_size({'width': 1440, 'height': 900})
-            page.evaluate("window.scrollTo({ top: 780, behavior: 'instant' })")
+            wide_y = page.evaluate("""() => {
+                const g = document.querySelector('.gallery').getBoundingClientRect();
+                return Math.round(window.scrollY + g.top - 72);
+            }""")
+            page.evaluate(f"window.scrollTo({{ top: {wide_y}, behavior: 'instant' }})")
             page.wait_for_timeout(200)
             wide_state = inspect_dom(page)
             assert wide_state['horizontalOverflow'] is False

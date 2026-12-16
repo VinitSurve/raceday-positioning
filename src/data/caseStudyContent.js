@@ -30,17 +30,20 @@ export const ORIGINAL_CSS_SNIPPET = `.page-wrapper {
 }`
 
 export const CORRECTED_CSS_SNIPPET = `.page-wrapper {
-  overflow: visible; /* Allow root viewport to act as .filter-bar scrollport */
+  /* Allow root viewport to act as .filter-bar scrollport */
+  overflow: visible;
 }
 
 .filter-bar {
   position: sticky;
-  top: 0;            /* Required inset offset to activate sticky clamping */
-  z-index: 15;       /* Keep sticky filter bar above .gallery (z-index: 10) */
+  /* Declare top offset and keep above .gallery (z-index: 10) */
+  top: 0;
+  z-index: 15;
 }
 
 .race-card {
-  position: relative; /* Establish containing block for each card's .badge */
+  /* Establish containing block for each card's .badge */
+  position: relative;
   width: 280px;
   padding: 16px;
 }
@@ -60,7 +63,8 @@ export const CORRECTED_CSS_SNIPPET = `.page-wrapper {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 20;       /* Paint floating CTA above .gallery (10) and .filter-bar (15) */
+  /* Stack above .gallery (10) and .filter-bar (15) */
+  z-index: 20;
 }`
 
 export const BUG_BREAKDOWNS = [
@@ -70,7 +74,7 @@ export const BUG_BREAKDOWNS = [
     title: 'Badges positioned relative to the wrong ancestor',
     selector: '.race-card / .badge',
     symptom:
-      'All 12 status badges vanish from their individual race cards and pile on top of one another at the top-right corner of .gallery.',
+      'All status badges vanish from their individual race cards and pile on top of one another at the top-right corner of .gallery.',
     cause:
       '.race-card defaults to position: static. Because .badge uses position: absolute, it walks up the DOM tree looking for the nearest positioned ancestor and finds .gallery (position: relative).',
     fix: 'Add position: relative to .race-card so each card establishes the containing block for its own .badge.',
