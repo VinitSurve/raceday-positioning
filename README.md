@@ -11,16 +11,16 @@ In the **RACEDAY** city marathon information page, the initial stylesheet exhibi
 3. The `.page-wrapper` container declared `overflow: hidden`, establishing a non-scrolling scroll container that prevented viewport-based sticky behaviour even after adding `top: 0`.
 4. The floating `.register-btn` (`position: fixed; z-index: 5;`) slid behind `.gallery` (`position: relative; z-index: 10;`) during page scrolling.
 
-This case study diagnoses each CSS specification root cause, implements minimal targeted fixes in a clean RACEDAY marathon webpage, verifies computed CSS and responsive scrolling behaviour in Google Chrome, and answers the analytical questions required for MCA Full Stack Development – I.
+This case study diagnoses each CSS specification root cause, implements minimal targeted fixes in a clean **RACEDAY** marathon webpage on `/`, provides a dedicated interactive bug demonstration route on `/demo` implementing Tasks 1–4 (switchable Original Defective Mode vs. Corrected Mode), verifies computed CSS and responsive scrolling behaviour in headless Google Chrome, and answers the analytical questions required for MCA Full Stack Development – I.
 
 ---
 
 ## 2. Objectives
 
-- Build a clean, responsive **RACEDAY** city marathon information page using React, JSX, Vite, and plain CSS without external UI libraries or clutter on the page.
-- Identify and document the four original CSS positioning and stacking defects against the corrected stylesheet.
-- Resolve all layout bugs using minimal targeted CSS declaration changes while auditing containing blocks, scrollports, and stacking contexts.
-- Verify behaviour across desktop (`1280×800`, `1440×900`), tablet (`768×1024`), and mobile (`375×812`) viewports using ESLint, Vite production build, and live Chrome DevTools inspection.
+- Build a clean, responsive **RACEDAY** city marathon information page on `/` using React, JSX, Vite, and plain CSS without external UI libraries or case-study clutter on the main page.
+- Provide a dedicated interactive `/demo` route that lets examiners switch live between **Original Defective Mode** and **Corrected Mode** and inspect Task 1–4 deliverables directly in the browser.
+- Resolve all four CSS positioning and stacking defects using minimal targeted CSS declaration changes while auditing containing blocks, scrollports, and stacking contexts.
+- Verify behaviour across desktop (`1440×900`), tablet (`768×1024`), and mobile (`375×812`) viewports using ESLint, Vite production build, and live Chrome inspection on both `/` and `/demo`.
 - Document all five CSS `position` values, containing block rules, sticky scrollport mechanics, stacking contexts, and answers to Q1, Q2, and Q3 in `README.md`.
 
 ---
@@ -29,10 +29,10 @@ This case study diagnoses each CSS specification root cause, implements minimal 
 
 | Technology | Version / Scope | Role in Project |
 |---|---|---|
-| React | `^19.3.1` | Small component architecture (`Header`, `FilterBar`, `RaceGallery`, `RaceCard`, `App`) and simple distance filter state |
+| React | `^19.3.1` | Component architecture (`Header`, `FilterBar`, `RaceGallery`, `RaceCard`, `DemoPage`, `App`) with distance filter and `/demo` mode state |
 | Vite | `^8.4.3` | Development server, module bundling, and production build (`npm run build`) |
-| JavaScript (JSX) | ES Modules | Declarative components and simple filtering logic (no TypeScript) |
-| Plain CSS3 | Standard CSS | Page layout, responsive media queries, positioning, and stacking contexts in `App.css` and `index.css` |
+| JavaScript (JSX) | ES Modules | Declarative components, `window.history.pushState` / `popstate` routing (`/` and `/demo`), and filtering logic (no TypeScript) |
+| Plain CSS3 | Standard CSS | Page layout, `.mode-original` overrides for `/demo`, responsive media queries, positioning, and stacking contexts in `App.css` and `index.css` |
 | ESLint | `^10.17.0` | Existing flat config retained (`eslint.config.js`) for static code checks |
 | Google Chrome + Playwright | Local browser verification | Live DOM/computed CSS verification, scroll testing, console error checks, and screenshot capture |
 
@@ -46,6 +46,8 @@ raceday-positioning/
 ├── package.json                         # Scripts: dev, build, lint, preview
 ├── eslint.config.js                     # Retained ESLint configuration
 ├── README.md                            # Complete Case Study No. 19 documentation
+├── public/
+│   └── favicon.svg                      # Site favicon linked from index.html
 ├── screenshots/                         # Genuine browser-captured screenshots
 │   ├── 01-complete-raceday-page.png
 │   ├── 02-sticky-filter-scrolling.png
@@ -54,24 +56,28 @@ raceday-positioning/
 │   ├── 05-mobile-responsive-layout.png
 │   ├── 06-original-bug-demo-live.png
 │   ├── 06b-original-bug-cta-occluded.png
+│   ├── 07-demo-corrected-and-tasks.png
 │   └── 08-tablet-layout.png
 └── src/
     ├── main.jsx                         # React root mount
     ├── index.css                        # Global box-sizing reset and base typography
-    ├── App.jsx                          # Main RACEDAY layout, 6 race listings, hero, filter state, footer, CTA
-    ├── App.css                          # Complete page styling with commented positioning fixes
+    ├── App.jsx                          # SPA routing (/ and /demo), filter state, demo mode state, layout
+    ├── App.css                          # Corrected layout, .mode-original overrides, /demo styling, responsive rules
+    ├── data/
+    │   └── races.js                     # Shared 6-race marathon listing dataset
     └── components/
-        ├── Header.jsx                   # Brand header and primary navigation
+        ├── Header.jsx                   # Context-aware header for / and /demo (mode toggle & section links)
         ├── FilterBar.jsx                # Sticky distance category filter bar (.filter-bar)
         ├── RaceGallery.jsx              # Responsive flex-wrap race gallery (.gallery)
-        └── RaceCard.jsx                 # Individual race card (.race-card) and status badge (.badge)
+        ├── RaceCard.jsx                 # Individual race card (.race-card) and status badge (.badge)
+        └── DemoPage.jsx                 # Dedicated /demo interactive Tasks 1-4 breakdown & mode controls
 ```
 
 ---
 
 ## 5. Original CSS and Identified Bugs
 
-The original defective CSS from Case Study No. 19 (also preserved in prior milestone commits on `main`):
+The original defective CSS from Case Study No. 19 (reproduced live on `/demo` via `.page-wrapper.mode-original` in [`src/App.css`](src/App.css)):
 
 ```css
 .page-wrapper {
@@ -294,47 +300,49 @@ No `z-index` inside `.section-a`—even `1000` or `999999`—can escape its pare
 
 ## 12. Testing Performed and Results
 
-All checks below were executed directly against the final simplified codebase (`npm run lint`, `npm run build`, and headless Google Chrome inspection against `vite preview` at `http://127.0.0.1:4173`):
+All checks below were executed directly against the final codebase (`npm install`, `npm run lint`, `npm run build`, and headless Google Chrome automation against `npm run preview` at `http://127.0.0.1:4173`):
 
 | Check | Scope & Method | Observed Result |
 |---|---|---|
 | `npm run lint` | ESLint across all `.js` / `.jsx` files (`eslint.config.js`) | **Passed** (0 errors, 0 warnings) |
-| `npm run build` | Production bundle via `vite build` | **Passed** (`21 modules transformed`, built in `56ms`, CSS `4.63 kB`, JS `223.14 kB`) |
-| Console & Runtime Errors | Chrome `console.error` + `pageerror` listeners across all checks | **Passed** (`0` console errors, `0` uncaught page errors) |
-| Clean UI Audit | Verified rendered body text contains zero case-study UI / lab / Q&A clutter | **Passed** |
-| Corrected CSS Computed Styles (`1280×800`) | `getComputedStyle()` + `.offsetParent` inspection | **Passed**: `.page-wrapper` `overflow: visible`; `.filter-bar` `sticky / top: 0px / z-index: 15`; all 6 `.race-card`s `position: relative`; all 6 `.badge`s `offsetParent === own .race-card` and inside card bounds; `.register-btn` `fixed / z-index: 20`; zero ancestor `transform`/`filter`/`perspective`/`contain` |
-| Sticky & Fixed Scroll (`1280×800`, `scrollY: 540`) | Live `getBoundingClientRect()` & `document.elementFromPoint()` | **Passed**: `.filter-bar` `rect.top === 0` and topmost at filter center; `.register-btn` topmost above `.gallery` |
-| Distance Filter | Category `<select>` | **Passed**: filtered `6 -> 2 -> 6` cards cleanly |
-| Responsive Desktop (`1440×900`) | Scroll into `.gallery`, overflow & positioning checks | **Passed**: `horizontalOverflow: false`, `filterRectTop: 0`, `btnOnTop: true` |
-| Responsive Tablet (`768×1024`) | 2-column grid, sticky & fixed checks | **Passed**: `horizontalOverflow: false`, `filterRectTop: 0`, `btnOnTop: true`, all 6 badges anchored to own cards |
-| Responsive Mobile (`375×812`) | 1-column stack, sticky & fixed checks | **Passed**: `docScrollWidth === 375`, `horizontalOverflow: false`, `filterRectTop: 0`, `btnOnTop: true`, all 6 badges anchored to own cards |
-| Original Bug Behaviour (Before-Fix Capture) | Captured directly from the original CSS rules prior to final UI cleanup (`screenshots/06*`) | Confirmed `.page-wrapper { overflow: hidden }` + omitted `top` scrolled `.filter-bar` off-screen (`rect.top === -155`), `.badge` elements piled onto `.gallery`, and `.register-btn` (`z-index: 5`) slid behind `.gallery` (`z-index: 10`) |
+| `npm run build` | Production bundle via `vite build` | **Passed** (`23 modules transformed`, CSS `9.28 kB` / JS `236.48 kB`) |
+| Console & Runtime Errors | Chrome `console.error` + `pageerror` listeners across `/` and `/demo` | **Passed** (`0` console errors, `0` uncaught page errors) |
+| Main Page Clean UI & Routing | Verified `/` renders zero case-study / bug-demo UI clutter, and SPA navigation (`Bug Demo` -> `/demo`, `Main Site` -> `/`, direct `/demo` load, browser Back/Forward) | **Passed** |
+| Main Page Desktop (`1440×900`, `scrollY: 530`) | `getComputedStyle()`, `getBoundingClientRect()`, `.offsetParent`, `document.elementFromPoint()`, and distance filter | **Passed**: `horizontalOverflow: false`; `.filter-bar` `rect.top === 0` and topmost at center; `.register-btn` visible above `.gallery`; all 6 `.badge`s `offsetParent === own .race-card`; distance filter `6 -> 2 -> 6` |
+| Main Page Tablet (`768×1024`) | 2-column grid, overflow, sticky filter, CTA stacking & badge anchoring | **Passed**: `horizontalOverflow: false`, `.filter-bar` `rect.top === 0`, CTA on top, all 6 badges anchored to own cards |
+| Main Page Mobile (`375×812`) | 1-column stack, overflow, sticky filter, CTA stacking & badge anchoring | **Passed**: `horizontalOverflow: false`, `.filter-bar` `rect.top === 0`, CTA on top, all 6 badges anchored to own cards |
+| `/demo` Original Defective Mode (`1440×900`, `scrollY: 540`) | Live DOM + `getComputedStyle()` + isolated `top: 0` test with `.page-wrapper { overflow: hidden }` | **Reproduced all 4 bugs**: `.page-wrapper` `overflow: hidden` (`scrollHeight === clientHeight === 4746`); `.filter-bar` `rect.top === -143` (and still `-143` in isolated `top: 0` + `overflow: hidden` test); `.race-card` `position: static`; all 6 `.badge`s `offsetParent === .gallery`; `.register-btn` `z-index: 5` occluded by `.gallery` (`elementFromPoint` hits `.gallery`) |
+| `/demo` Corrected Mode (`1440×900`, `scrollY: 540`) | Mode switch + `getComputedStyle()` + `getBoundingClientRect()` | **Resolved all 4 bugs**: `.page-wrapper` `overflow: visible`; `.filter-bar` `rect.top === 0`; `.race-card` `position: relative`; all 6 `.badge`s `offsetParent === own .race-card`; `.register-btn` `z-index: 20` and topmost above `.gallery` |
+| `/demo` Responsive Tablet (`768×1024`) & Mobile (`375×812`) | Both Original and Corrected modes checked for horizontal overflow and sticky behaviour | **Passed**: `horizontalOverflow: false` in both modes; Original `.filter-bar` `rect.top` `-218` (tablet) / `-75` (mobile); Corrected `.filter-bar` `rect.top === 0` at both sizes |
 
 ---
 
 ## 13. Screenshots of the Implementation
 
-### Complete RACEDAY Page
+### Complete RACEDAY Page (`/`)
 ![Complete RACEDAY marathon portal](screenshots/01-complete-raceday-page.png)
 
-### Sticky Filter Bar While Scrolling
+### Sticky Filter Bar While Scrolling (`/`)
 ![Sticky filter bar pinned at top: 0 during scroll](screenshots/02-sticky-filter-scrolling.png)
 
-### Badges Anchored on Individual Race Cards
+### Badges Anchored on Individual Race Cards (`/`)
 ![Each race status badge positioned relative to its own race card](screenshots/03-card-badges-corrected.png)
 
-### Fixed Register Now Button Floating Above Gallery
+### Fixed Register Now Button Floating Above Gallery (`/`)
 ![Floating Register Now button stacked above gallery at z-index: 20](screenshots/04-fixed-register-button.png)
 
-### Responsive Tablet & Mobile Layouts
+### Responsive Tablet & Mobile Layouts (`/`)
 ![Responsive tablet layout (768x1024) during scroll](screenshots/08-tablet-layout.png)
 
 ![Responsive mobile layout (375x812) during scroll](screenshots/05-mobile-responsive-layout.png)
 
-### Original Defective CSS Behaviour (Before Fixes)
-![Original defective CSS showing badges piled on .gallery and filter scrolled off-screen](screenshots/06-original-bug-demo-live.png)
+### Interactive `/demo` Route — Original Defective Mode
+![Live /demo route in Original Defective Mode showing badges piled on .gallery and filter scrolled off-screen](screenshots/06-original-bug-demo-live.png)
 
-![Original defective CSS showing Register Now (z-index: 5) clipped behind .gallery (z-index: 10)](screenshots/06b-original-bug-cta-occluded.png)
+![Live /demo route in Original Defective Mode showing Register Now (z-index: 5) clipped behind .gallery (z-index: 10)](screenshots/06b-original-bug-cta-occluded.png)
+
+### Interactive `/demo` Route — Corrected Mode & Task 1–4 Sections
+![Live /demo route in Corrected Mode showing Task 3 controls and Task 1 bug cards](screenshots/07-demo-corrected-and-tasks.png)
 
 ---
 
@@ -364,7 +372,7 @@ cd raceday-positioning
 # 2. Install dependencies
 npm install
 
-# 3. Start the local development server
+# 3. Start the local development server (open / for the main page or /demo for the interactive bug demo)
 npm run dev
 
 # 4. Run ESLint checks
@@ -374,3 +382,7 @@ npm run lint
 npm run build
 npm run preview
 ```
+
+Once running locally, visit:
+- `/` — Clean corrected RACEDAY city marathon webpage
+- `/demo` — Interactive Original vs. Corrected CSS positioning demo & Tasks 1–4 breakdown

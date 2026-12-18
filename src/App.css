@@ -1,6 +1,6 @@
 /* ==========================================================================
-   RACEDAY — City Marathon Information Page
-   Plain CSS with corrected CSS positioning and stacking context rules
+   RACEDAY — City Marathon Information Page & /demo Positioning Rules
+   Plain CSS with corrected positioning declarations and /demo original overrides
    ========================================================================== */
 
 .page-wrapper {
@@ -14,8 +14,10 @@
 /* Header & Navigation */
 .site-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 14px 20px;
   padding: 18px 5%;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
@@ -36,7 +38,8 @@
 
 .site-nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 22px;
 }
 
 .site-nav a {
@@ -312,6 +315,349 @@
   border-top: 1px solid #e2e8f0;
 }
 
+/* ==========================================================================
+   /demo Route — Original Defective CSS Overrides
+   Applies the exact original Case Study No. 19 declarations when active
+   ========================================================================== */
+
+.page-wrapper.mode-original {
+  overflow: hidden;
+}
+
+.page-wrapper.mode-original .filter-bar {
+  position: sticky;
+  top: auto;
+  z-index: auto;
+}
+
+.page-wrapper.mode-original .race-card {
+  position: static;
+  width: 280px;
+  padding: 16px;
+}
+
+.page-wrapper.mode-original .badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.page-wrapper.mode-original .gallery {
+  position: relative;
+  z-index: 10;
+}
+
+.page-wrapper.mode-original .register-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 5;
+}
+
+/* ==========================================================================
+   /demo Route — Mode Controls & Case Study Task Sections
+   ========================================================================== */
+
+.mode-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+}
+
+.mode-btn {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode-btn.is-active.mode-btn--bug {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.mode-btn.is-active.mode-btn--fix {
+  background: #166534;
+  color: #ffffff;
+}
+
+.demo-status-bar {
+  padding: 10px 5%;
+  font-size: 13px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.demo-status-bar.is-buggy {
+  background: #fef2f2;
+  color: #7f1d1d;
+  border-bottom-color: #fecaca;
+}
+
+.demo-status-bar.is-fixed {
+  background: #f0fdf4;
+  color: #14532d;
+  border-bottom-color: #bbf7d0;
+}
+
+.demo-status-bar code,
+.demo-check-item code,
+.demo-lead code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.demo-documentation {
+  background: #ffffff;
+}
+
+.demo-section {
+  min-width: 0;
+  padding: 48px 5%;
+  border-top: 1px solid #e2e8f0;
+}
+
+.demo-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.demo-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #e85d3f;
+  margin-bottom: 6px;
+}
+
+.demo-section-head h2 {
+  font-size: 26px;
+  color: #172033;
+  letter-spacing: -0.02em;
+}
+
+.demo-lead {
+  max-width: 680px;
+  margin-top: 8px;
+  color: #475569;
+  font-size: 15px;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-switch-btn {
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-switch-btn.is-bug-active {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.demo-switch-btn.is-fix-active {
+  background: #166534;
+  border-color: #166534;
+  color: #ffffff;
+}
+
+.demo-jump-link {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.demo-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.demo-check-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.demo-check-item strong {
+  font-size: 14px;
+  color: #172033;
+}
+
+.demo-check-item span {
+  font-size: 13px;
+  color: #475569;
+}
+
+.demo-bug-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.demo-bug-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.demo-bug-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-bug-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.demo-bug-top h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #172033;
+}
+
+.demo-code-block {
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.demo-bug-text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.demo-bug-text--fix {
+  color: #166534;
+}
+
+.demo-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+}
+
+.demo-position-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.demo-position-table th,
+.demo-position-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+
+.demo-position-table th {
+  background: #f1f5f9;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demo-position-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.demo-pos-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #1e3a8a;
+}
+
+.demo-flow-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.demo-flow-pill--yes {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.demo-flow-pill--no {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Tablet Layout */
+@media (max-width: 960px) {
+  .demo-checklist,
+  .demo-bug-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Mobile Layout */
 @media (max-width: 650px) {
   .site-header {
@@ -320,6 +666,18 @@
 
   .site-nav {
     gap: 14px;
+    width: 100%;
+  }
+
+  .mode-toggle {
+    width: 100%;
+  }
+
+  .mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 12px;
   }
 
   .hero-section {
@@ -343,13 +701,19 @@
     padding: 24px 4% 72px;
   }
 
-  .race-card {
+  .race-card,
+  .page-wrapper.mode-original .race-card {
     width: 100%;
     max-width: 400px;
     min-height: 0;
   }
 
-  .register-btn {
+  .demo-section {
+    padding: 36px 4%;
+  }
+
+  .register-btn,
+  .page-wrapper.mode-original .register-btn {
     bottom: 16px;
     right: 16px;
     padding: 13px 20px;
